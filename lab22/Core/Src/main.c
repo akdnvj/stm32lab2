@@ -57,6 +57,25 @@ static void MX_TIM2_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
+void display7SEG(int num) {
+  	          uint8_t segNumber[10] = {
+  	              0xC0, // 0
+  	              0xF9, // 1
+  	              0xA4, // 2
+  	              0xB0, // 3
+  	              0x99, // 4
+  	              0x92, // 5
+  	              0x82, // 6
+  	              0xF8, // 7
+  	              0x80, // 8
+  	              0x90  // 9
+  	          };
+  	          for (int i = 0; i < 7; ++i)
+  	             HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0 << i, (segNumber[num] >> i) & 0x01 ? GPIO_PIN_SET : GPIO_PIN_RESET);
+  	      }
+
+
+
 /* USER CODE END 0 */
 
 /**
@@ -89,7 +108,7 @@ int main(void)
   MX_GPIO_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-
+  HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -225,6 +244,56 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+
+int counter=100;
+
+int status=0;
+int counter1=50;
+
+
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
+		counter--;
+		if(counter <= 0)
+		{
+			counter=100;
+			HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
+		}
+
+
+		counter1--;
+		if(counter1 <= 0)
+		{
+			status+=1;
+			if(status >= 2 ) status =0;
+
+			counter1=50;
+		}
+
+		switch(status)
+		{
+		case 0:
+			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, RESET);
+			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, SET);
+			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, SET);
+			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, SET);
+
+			display7SEG(1);
+			break;
+		case 1:
+			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, SET);
+			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, RESET);
+			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, SET);
+			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, SET);
+
+			display7SEG(2);
+			break;
+
+		default:
+			break;
+		}
+
+}
+
 
 /* USER CODE END 4 */
 
