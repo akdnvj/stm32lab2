@@ -291,7 +291,7 @@ static void MX_GPIO_Init(void)
 int counter=100;
 
 int status=0;
-int counter1=50;
+int counter1=25;
 
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
@@ -310,7 +310,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 			status+=1;
 			if(status >= 4 ) status = 0;
 
-			counter1=50;
+			counter1=25;
 		}
 
 		update7SEG(status);
