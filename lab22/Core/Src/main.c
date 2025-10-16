@@ -121,10 +121,16 @@ void update7SEG(int index){
 int timer0_counter = 0;
 int timer0_flag = 0;
 int TIMER_CYCLE = 10;
+int timer1_counter = 0;
+int timer1_flag = 0;
 
 void setTimer0(int duration){
     timer0_counter = duration / TIMER_CYCLE;
     timer0_flag = 0;
+}
+void setTimer1(int duration){
+	 timer1_counter = duration / TIMER_CYCLE;
+	 timer1_flag = 0;
 }
 
 void timer_run(){
@@ -132,6 +138,12 @@ void timer_run(){
         timer0_counter--;
         if (timer0_counter == 0)
             timer0_flag = 1;
+    }
+
+    if (timer1_counter > 0){
+        timer1_counter--;
+        if (timer1_counter == 0)
+            timer1_flag = 1;
     }
 }
 
@@ -189,6 +201,7 @@ int main(void)
 
     }
   setTimer0(1000);
+  setTimer1(250);
   while (1)
   {
     /* USER CODE END WHILE */
@@ -225,6 +238,18 @@ int main(void)
 
 	 	 setTimer0(1000);
 	  }
+
+
+	  if(timer1_flag == 1)
+	  {
+		  index_led++;
+		  if(index_led >= 4) index_led = 0;
+
+		  setTimer1(250);
+	  }
+	  update7SEG(index_led);
+
+
 
     /* USER CODE BEGIN 3 */
   }
@@ -356,23 +381,8 @@ static void MX_GPIO_Init(void)
 
 
 
-int status=0;
-int counter1=25;
-
-
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 		timer_run();
-
-		counter1--;
-		if(counter1 <= 0)
-		{
-			status+=1;
-			if(status >= 4 ) status = 0;
-
-			counter1=25;
-		}
-
-		update7SEG(status);
 
 }
 
