@@ -97,13 +97,17 @@ void timer_run(){
  const int MAX_LED_MATRIX = 8;
  int index_led_matrix = 0;
  uint8_t matrix_buffer[8] = {0x18, 0x3C, 0x66, 0x66, 0x7E, 0x7E, 0x66, 0x66};
+ uint8_t temp[8]={0x18, 0x3C, 0x66, 0x66, 0x7E, 0x7E, 0x66, 0x66};
  void updateLEDMatrix(int index){
 
 	 HAL_GPIO_WritePin(GPIOB, GPIO_PIN_8 | GPIO_PIN_9 | GPIO_PIN_10 | GPIO_PIN_11 | GPIO_PIN_12 | GPIO_PIN_13 | GPIO_PIN_14 | GPIO_PIN_15 , SET);
 	 HAL_GPIO_WritePin(GPIOA, ENM1_Pin | ENM2_Pin | ENM3_Pin | ENM4_Pin | ENM5_Pin | ENM6_Pin | ENM7_Pin | ENM0_Pin  , SET);
 
-	 uint8_t data = matrix_buffer[index];
+	// uint16_t temp = matrix_buffer[index];
 
+	 uint8_t data = matrix_buffer[index]; //(matrix_buffer[index] >> 8) & 0xFF;
+
+	// matrix_buffer[index] = temp & 0xFFFF;
 	 if(data & 0x01) HAL_GPIO_WritePin(GPIOA, ENM0_Pin, GPIO_PIN_RESET);
 	 if(data & 0x02) HAL_GPIO_WritePin(GPIOA, ENM1_Pin, GPIO_PIN_RESET);
 	 if(data & 0x04) HAL_GPIO_WritePin(GPIOA, ENM2_Pin, GPIO_PIN_RESET);
@@ -145,6 +149,19 @@ void timer_run(){
  }
 
 
+
+void update_matrix_buffer(){
+	for(int i=0; i<8;i++){
+		matrix_buffer[i]=matrix_buffer[i] / 0x02;
+	}
+
+	if(matrix_buffer[7] == 0){
+		for (int i = 0; i < 8; i++) {
+		    matrix_buffer[i] = temp[i];
+		}
+	}
+
+}
 
 int main(void)
 {
@@ -191,7 +208,10 @@ int main(void)
 	  {
 		  updateLEDMatrix(index_led_matrix);
 		  index_led_matrix++;
-		  if(index_led_matrix >= 8) index_led_matrix=0;
+		  if(index_led_matrix >= 8){
+			  index_led_matrix=0;
+			  update_matrix_buffer();
+		  }
 
 		  setTimer1(100);
 	  }
