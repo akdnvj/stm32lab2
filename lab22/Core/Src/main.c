@@ -175,7 +175,7 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
 
-  int hour = 24, minute = 59, second = 57;
+  int hour = 23, minute = 59, second = 57;
   void updateClockBuffer(){
 
 
@@ -192,11 +192,12 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
+
+	  updateClockBuffer();
 	  if(timer0_flag == 1)
 	  {
 		  HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
-		  setTimer0(1000);
-	  }
+		  HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_4);
 
 
 	  second++;
@@ -218,8 +219,13 @@ int main(void)
 	 		  hour = 0;
 	 	  }
 
+
+
 	 	  updateClockBuffer();
-	 	  HAL_Delay(1000);
+
+	 	 setTimer0(1000);
+	  }
+
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
@@ -348,7 +354,7 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
-int counter=100;
+
 
 int status=0;
 int counter1=25;
@@ -356,14 +362,6 @@ int counter1=25;
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim){
 		timer_run();
-		counter--;
-		if(counter <= 0)
-		{
-			counter=100;
-		//	HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
-			HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_4);
-		}
-
 
 		counter1--;
 		if(counter1 <= 0)
